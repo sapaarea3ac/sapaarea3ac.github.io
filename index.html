@@ -106,7 +106,7 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:0 14px 28px
 
 <div class="card">
 <h2>Isi Laporan</h2>
-<div class="note">Laporan tersimpan di perangkat pengisi (browser ini) dan <strong>belum terkirim ke server/database bersama</strong>. Untuk melaporkan, salin laporan atau kirim via WhatsApp.</div>
+<div class="note">Tombol <strong>Salin Laporan</strong> dan <strong>Kirim via WhatsApp</strong> memakai data <strong>tanggal laporan terpilih</strong> di form atas (data OSHOP 1–23 Des 2026 + input manual, tanpa menggandakan tanggal+toko). Input manual tersimpan di perangkat pengisi dan <strong>belum terkirim ke server/database bersama</strong>.</div>
 <div class="table-scroll" style="margin-top:14px">
 <table id="tabel" hidden><thead><tr><th>Tanggal</th><th>Toko</th><th>Struk</th><th>Ontime</th><th>Late</th><th>%Ontime</th><th>Sisa Jatah Late</th><th>SLA Respon (menit)</th><th>SLA Penyiapan (menit)</th><th>SLA Pengiriman (menit)</th><th></th></tr></thead>
 <tbody id="tbody"></tbody></table>
@@ -288,31 +288,45 @@ $("btnTambah").addEventListener("click",function(){
   " menit, pengiriman "+fmtSla(d.slaPengiriman)+" menit.");
 });
 
+function laporanRows(){
+ var tgl=els.tanggal.value;
+ var rows=mergedList().filter(function(d){return d.tanggal===tgl});
+ var urut={};TOKO.forEach(function(t,i){urut[t.kode]=i});
+ rows.sort(function(a,b){return (urut[a.kode]===undefined?99:urut[a.kode])-(urut[b.kode]===undefined?99:urut[b.kode])});
+ return rows;
+}
+function barisAgg(label,a){
+ var c=a.calc;
+ return label+": total "+fmtInt(a.total)+" | ontime "+fmtInt(a.ontime)+
+  " | late "+(c?fmtInt(c.late):"-")+" | %ontime "+(c?fmtPct(c.pct):"-")+
+  " | SLA respon "+fmtSla(a.slaRespon)+" menit | SLA penyiapan "+fmtSla(a.slaPenyiapan)+
+  " menit | SLA pengiriman "+fmtSla(a.slaPengiriman)+" menit";
+}
 function laporanText(){
- var arr=loadList();
- if(arr.length===0)return "";
- var lines=["MONITORING INPUT OTD — LAPORAN SAPA HARIAN","SAPA Area 3 AC (8 toko)",""];
- arr.forEach(function(d){
-  var c=calc(d.total,d.ontime);
-  lines.push(fmtTanggal(d.tanggal)+" | "+d.kode+" "+d.nama+" (AC "+d.ac+")");
-  lines.push("Total struk SAPA: "+fmtInt(d.total)+" | Ontime: "+fmtInt(d.ontime)+
-   " | Late: "+fmtInt(c.late)+" | %Ontime: "+fmtPct(c.pct)+
-   " | Sisa jatah late: "+fmtInt(c.sisa));
-  lines.push("SLA Respon: "+fmtSla(d.slaRespon)+" menit | SLA Penyiapan: "+
-   fmtSla(d.slaPenyiapan)+" menit | SLA Pengiriman: "+fmtSla(d.slaPengiriman)+" menit");
+ var rows=laporanRows();
+ if(rows.length===0)return "";
+ var lines=["MONITORING INPUT OTD — LAPORAN SAPA HARIAN","SAPA Area 3 AC (8 toko)",
+  "Tanggal: "+fmtTanggal(els.tanggal.value),""];
+ ["Afrizal Kurniawan","Agus Haryanto","Daman"].forEach(function(ac){
+  var rAc=rows.filter(function(d){return d.ac===ac});
+  if(rAc.length===0)return;
+  lines.push("AC "+ac);
+  rAc.forEach(function(d){
+   lines.push(barisAgg(d.kode+" "+d.nama,agg([d])));
+  });
+  lines.push(barisAgg("Subtotal AC "+ac,agg(rAc)),"");
  });
- var a=agg(arr),c=a.calc;
- lines.push("","GABUNGAN: struk "+fmtInt(a.total)+" | ontime "+fmtInt(a.ontime)+
-  " | late "+fmtInt(c.late)+" | %ontime "+fmtPct(c.pct)+
-  " | sisa jatah late "+fmtInt(c.sisa)+" (patokan ≥ 98%)");
- lines.push("SLA gabungan (rata-rata tertimbang struk) — Respon: "+fmtSla(a.slaRespon)+
-  " menit | Penyiapan: "+fmtSla(a.slaPenyiapan)+
-  " menit | Pengiriman: "+fmtSla(a.slaPengiriman)+" menit");
+ lines.push(barisAgg("GABUNGAN 3 AC",agg(rows)));
+ lines.push("Patokan %ontime ≥ 98%. SLA gabungan = rata-rata tertimbang total struk.");
  return lines.join("\n");
+}
+function laporanKosongMsg(){
+ return "Belum ada data tanggal "+fmtTanggal(els.tanggal.value)+
+  ". Pilih tanggal 1–23 Des 2026 (data OSHOP) atau tambahkan input manual untuk tanggal itu dulu.";
 }
 $("btnSalin").addEventListener("click",function(){
  var text=laporanText();
- if(!text){setMsg("Isi laporan masih kosong. Tambahkan dulu dari form di atas.","");return}
+ if(!text){setMsg(laporanKosongMsg(),"");return}
  function done(){setMsg("","Laporan sudah disalin. Tempel ke chat untuk melaporkan.")}
  function fb(){var ta=document.createElement("textarea");ta.value=text;
   ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();
@@ -323,7 +337,7 @@ $("btnSalin").addEventListener("click",function(){
 });
 $("btnWa").addEventListener("click",function(){
  var text=laporanText();
- if(!text){setMsg("Isi laporan masih kosong. Tambahkan dulu dari form di atas.","");return}
+ if(!text){setMsg(laporanKosongMsg(),"");return}
  window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank");
 });
 
