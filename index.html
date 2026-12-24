@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Monitoring Input OTD — SAPA Area 3 AC</title>
+<style>
+:root{--red:#e30613;--red-dark:#b00510;--yellow:#ffcf00;--blue:#0057a8;--ink:#1c2430;--muted:#5b6572;--line:#e3e7ee;--bg:#f4f6fa;--green:#0e8a3e;--wa:#25d366}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(135deg,var(--red),var(--red-dark));color:#fff;padding:22px 16px 18px}
+.wrap{max-width:820px;margin:0 auto;padding:0 14px}
+header .wrap{padding:0}
+.badge{display:inline-block;background:var(--yellow);color:#5a4500;font-weight:700;font-size:12px;padding:3px 10px;border-radius:999px;letter-spacing:.4px}
+h1{margin:10px 0 4px;font-size:26px;line-height:1.2}
+header p{margin:0;opacity:.92;font-size:14px}
+main{padding:16px 0 40px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 16px;margin-bottom:16px;box-shadow:0 1px 3px rgba(16,24,40,.05)}
+.card h2{margin:0 0 14px;font-size:17px}
+label{display:block;font-size:13px;font-weight:600;margin:0 0 6px}
+input,select{width:100%;padding:12px;border:1px solid #c9d2de;border-radius:10px;font-size:16px;background:#fff;color:var(--ink)}
+input:focus,select:focus{outline:2px solid var(--blue);outline-offset:1px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.field{margin-bottom:14px}
+@media(max-width:560px){.grid{grid-template-columns:1fr}}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:4px 0 14px}
+@media(max-width:560px){.stats{grid-template-columns:1fr}}
+.stat{background:#fff8e1;border:1px solid #f0d98c;border-radius:12px;padding:12px;text-align:center}
+.stat .label{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.5px}
+.stat .value{font-size:30px;font-weight:800;color:var(--red-dark);line-height:1.2}
+.stat .sub{font-size:12.5px;color:var(--muted)}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+button{border:0;border-radius:10px;padding:13px 18px;font-size:15px;font-weight:700;cursor:pointer;flex:1 1 auto}
+.btn-primary{background:var(--red);color:#fff}
+.btn-blue{background:var(--blue);color:#fff}
+.btn-wa{background:var(--wa);color:#06351a}
+.btn-ghost{background:#eef2f7;color:var(--ink);border:1px solid var(--line)}
+.note{background:#eef5ff;border:1px solid #c7ddf7;border-radius:10px;padding:12px 14px;font-size:13.5px;line-height:1.55;color:#173a5e}
+.err{color:var(--red-dark);font-size:13.5px;font-weight:600;min-height:18px;margin:8px 0 0}
+.ok{color:var(--green);font-size:13.5px;font-weight:600;min-height:18px;margin:8px 0 0}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--muted);font-size:12px;letter-spacing:.4px}
+.table-scroll{overflow-x:auto}
+.del{background:#fdecec;color:var(--red-dark);padding:7px 12px;font-size:13px;border-radius:8px;flex:none}
+.empty{color:var(--muted);font-size:14px;text-align:center;padding:14px 0}
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tab{flex:1;background:#eef2f7;color:var(--ink);border:1px solid var(--line)}
+.tab.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700}
+.pill.good{background:#e3f5e9;color:var(--green)}
+.pill.bad{background:#fdecec;color:var(--red-dark)}
+tr.total td{font-weight:800;background:#f7f9fc}
+footer{color:var(--muted);font-size:12.5px;text-align:center;padding:0 14px 28px;line-height:1.6}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<span class="badge">MONITORING INPUT OTD</span>
+<h1>Input Laporan SAPA Harian</h1>
+<p>SAPA Area 3 AC — Afrizal, Agus, Daman · 8 toko</p>
+</div></header>
+
+<main><div class="wrap">
+
+<div class="card">
+<h2>Input Laporan</h2>
+<form id="form" novalidate>
+<div class="grid">
+<div class="field"><label for="tanggal">Tanggal laporan</label><input type="date" id="tanggal" required></div>
+<div class="field"><label for="toko">Toko</label>
+<select id="toko" required>
+<option value="">— Pilih toko —</option>
+<optgroup label="AC Afrizal Kurniawan">
+<option value="W002|KAPT. MUSLIM|Afrizal Kurniawan">W002 — Kapt. Muslim</option>
+</optgroup>
+<optgroup label="AC Agus Haryanto">
+<option value="W344|SIMPANG BOM|Agus Haryanto">W344 — Simpang Bom</option>
+<option value="W428|TANI ASLI|Agus Haryanto">W428 — Tani Asli</option>
+<option value="W539|PANTAI TIMUR|Agus Haryanto">W539 — Pantai Timur</option>
+</optgroup>
+<optgroup label="AC Daman">
+<option value="W348|MARENDAL DUSUN TUJUH|Daman">W348 — Marendal Dusun Tujuh</option>
+<option value="W069|DELI TUA 2|Daman">W069 — Deli Tua 2</option>
+<option value="W217|DELI TUA 3|Daman">W217 — Deli Tua 3</option>
+<option value="W340|TITI KUNING|Daman">W340 — Titi Kuning</option>
+</optgroup>
+</select></div>
+<div class="field"><label for="total">Total struk SAPA</label><input type="number" id="total" min="0" step="1" inputmode="numeric" placeholder="mis. 120" required></div>
+<div class="field"><label for="ontime">Ontime</label><input type="number" id="ontime" min="0" step="1" inputmode="numeric" placeholder="mis. 118" required></div>
+</div>
+
+<div class="stats" aria-live="polite">
+<div class="stat"><div class="label">LATE</div><div class="value" id="lateValue">—</div><div class="sub">total struk − ontime</div></div>
+<div class="stat"><div class="label">%ONTIME</div><div class="value" id="pctValue">—</div><div class="sub">patokan ≥ 98%</div></div>
+<div class="stat"><div class="label">SISA JATAH LATE</div><div class="value" id="sisaValue">—</div><div class="sub" id="sisaSub">agar %ontime tetap ≥ 98%</div></div>
+</div>
+
+<p class="err" id="err"></p><p class="ok" id="ok"></p>
+<div class="btns"><button type="button" class="btn-primary" id="btnTambah">+ Tambah ke Laporan</button></div>
+</form>
+</div>
+
+<div class="card">
+<h2>Isi Laporan</h2>
+<div class="note">Laporan tersimpan di perangkat pengisi (browser ini) dan <strong>belum terkirim ke server/database bersama</strong>. Untuk melaporkan, salin laporan atau kirim via WhatsApp.</div>
+<div class="table-scroll" style="margin-top:14px">
+<table id="tabel" hidden><thead><tr><th>Tanggal</th><th>Toko</th><th>Struk</th><th>Ontime</th><th>Late</th><th>%Ontime</th><th>Sisa Jatah Late</th><th></th></tr></thead>
+<tbody id="tbody"></tbody></table>
+<div class="empty" id="empty">Belum ada isi laporan.</div>
+</div>
+<div class="btns" style="margin-top:14px">
+<button type="button" class="btn-blue" id="btnSalin">Salin Laporan</button>
+<button type="button" class="btn-wa" id="btnWa">Kirim via WhatsApp</button>
+</div>
+</div>
+
+<div class="card">
+<h2>Monitor Progress Toko &amp; AC</h2>
+<div class="tabs">
+<button type="button" class="tab active" id="tabHarian">Harian</button>
+<button type="button" class="tab" id="tabKumulatif">Kumulatif</button>
+</div>
+<div id="monitor"></div>
+</div>
+
+</div></main>
+<footer>Monitoring Input OTD SAPA Area 3 AC.<br>%Ontime = ontime ÷ total struk SAPA. Patokan ≥ 98%.</footer>
+
+<script>
+(function(){
+"use strict";
+var KEY="monitoring-input-otd-sapaarea3ac-v1";
+var TOKO=[
+ {kode:"W002",nama:"KAPT. MUSLIM",ac:"Afrizal Kurniawan"},
+ {kode:"W344",nama:"SIMPANG BOM",ac:"Agus Haryanto"},
+ {kode:"W428",nama:"TANI ASLI",ac:"Agus Haryanto"},
+ {kode:"W539",nama:"PANTAI TIMUR",ac:"Agus Haryanto"},
+ {kode:"W348",nama:"MARENDAL DUSUN TUJUH",ac:"Daman"},
+ {kode:"W069",nama:"DELI TUA 2",ac:"Daman"},
+ {kode:"W217",nama:"DELI TUA 3",ac:"Daman"},
+ {kode:"W340",nama:"TITI KUNING",ac:"Daman"}
+];
+var $=function(id){return document.getElementById(id)};
+var els={tanggal:$("tanggal"),toko:$("toko"),total:$("total"),ontime:$("ontime"),
+ late:$("lateValue"),pct:$("pctValue"),sisa:$("sisaValue"),sisaSub:$("sisaSub"),
+ err:$("err"),ok:$("ok")};
+var mode="harian";
+
+function todayLocal(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+els.tanggal.value=todayLocal();
+function num(el){if(el.value==="")return null;var v=parseFloat(String(el.value).replace(",","."));return isNaN(v)?null:v}
+function fmtPct(v){return v===null?"—":v.toFixed(2).replace(".",",")+"%"}
+function fmtInt(v){return Number(v).toLocaleString("id-ID")}
+function fmtTanggal(iso){if(!iso)return"-";var p=iso.split("-");if(p.length!==3)return iso;
+ var b=["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
+ return parseInt(p[2],10)+" "+b[parseInt(p[1],10)-1]+" "+p[0]}
+function calc(total,ontime){
+ if(total===null||ontime===null||total<=0)return null;
+ var late=total-ontime, pct=ontime/total*100;
+ var maxLate=total-Math.ceil(0.98*total); // late terbanyak agar %ontime >=98
+ return {late:late,pct:pct,maxLate:maxLate,sisa:maxLate-late};
+}
+function readForm(){
+ var p=els.toko.value?els.toko.value.split("|"):[];
+ return {tanggal:els.tanggal.value,kode:p[0]||"",nama:p[1]||"",ac:p[2]||"",
+  total:num(els.total),ontime:num(els.ontime)};
+}
+function validate(d){
+ if(!d.tanggal)return "Tanggal laporan belum diisi.";
+ if(!d.kode)return "Toko belum dipilih.";
+ if(d.total===null||d.total<=0)return "Total struk SAPA harus lebih dari 0.";
+ if(d.ontime===null||d.ontime<0)return "Ontime belum diisi.";
+ if(d.ontime>d.total)return "Ontime tidak boleh lebih besar dari total struk SAPA.";
+ return "";
+}
+function showCalc(){
+ var d=readForm(),c=calc(d.total,d.ontime);
+ if(!c){els.late.textContent="—";els.pct.textContent="—";els.sisa.textContent="—";
+  els.sisaSub.textContent="agar %ontime tetap ≥ 98%";return}
+ els.late.textContent=fmtInt(c.late);
+ els.pct.textContent=fmtPct(c.pct);
+ els.sisa.textContent=fmtInt(c.sisa);
+ els.sisaSub.textContent=c.sisa>=0?("jatah late maks "+fmtInt(c.maxLate)+" struk")
+  :("sudah lewat jatah "+fmtInt(-c.sisa)+" struk dari maks "+fmtInt(c.maxLate));
+}
+["input","change"].forEach(function(ev){[els.total,els.ontime].forEach(function(el){el.addEventListener(ev,showCalc)})});
+function setMsg(e,o){els.err.textContent=e||"";els.ok.textContent=o||""}
+
+function loadList(){try{var a=JSON.parse(localStorage.getItem(KEY)||"[]");return Array.isArray(a)?a:[]}catch(_){return[]}}
+function saveList(a){localStorage.setItem(KEY,JSON.stringify(a))}
+
+function renderList(){
+ var arr=loadList(),tbody=$("tbody");tbody.innerHTML="";
+ $("tabel").hidden=arr.length===0;$("empty").hidden=arr.length!==0;
+ arr.forEach(function(d,i){
+  var c=calc(d.total,d.ontime),tr=document.createElement("tr");
+  [fmtTanggal(d.tanggal),d.kode+" "+d.nama,fmtInt(d.total),fmtInt(d.ontime),
+   c?fmtInt(c.late):"-",null,c?fmtInt(c.sisa):"-"].forEach(function(v,ci){
+   var td=document.createElement("td");
+   if(ci===5){var s=document.createElement("span");
+    s.className="pill "+(c&&c.pct>=98?"good":"bad");
+    s.textContent=c?fmtPct(c.pct):"-";td.appendChild(s)}
+   else td.textContent=v;
+   tr.appendChild(td)});
+  var td=document.createElement("td"),b=document.createElement("button");
+  b.type="button";b.className="del";b.textContent="Hapus";
+  b.addEventListener("click",function(){var cur=loadList();cur.splice(i,1);saveList(cur);
+   renderList();renderMonitor();setMsg("","Baris laporan dihapus dari perangkat ini.")});
+  td.appendChild(b);tr.appendChild(td);tbody.appendChild(tr);
+ });
+}
+
+function agg(rows){
+ var t=0,o=0;rows.forEach(function(d){t+=d.total;o+=d.ontime});
+ return {total:t,ontime:o,calc:calc(t,o)};
+}
+function monitorTable(title,groups){
+ var html="<h3 style='margin:16px 0 8px;font-size:15px'>"+title+"</h3><div class='table-scroll'><table>"+
+  "<thead><tr><th>Nama</th><th>Struk</th><th>Ontime</th><th>Late</th><th>%Ontime</th><th>Sisa Jatah Late</th></tr></thead><tbody>";
+ groups.forEach(function(g){
+  var a=g.agg,c=a.calc;
+  html+="<tr"+(g.total?" class='total'":"")+"><td>"+g.label+"</td><td>"+fmtInt(a.total)+"</td><td>"+
+   fmtInt(a.ontime)+"</td><td>"+(c?fmtInt(c.late):"-")+"</td><td>"+
+   (c?"<span class='pill "+(c.pct>=98?"good":"bad")+"'>"+fmtPct(c.pct)+"</span>":"-")+
+   "</td><td>"+(c?fmtInt(c.sisa):"-")+"</td></tr>";
+ });
+ return html+"</tbody></table></div>";
+}
+function renderMonitor(){
+ var arr=loadList();
+ var rows=mode==="harian"?arr.filter(function(d){return d.tanggal===els.tanggal.value}):arr;
+ var ket=mode==="harian"?("tanggal "+fmtTanggal(els.tanggal.value)):"semua tanggal tersimpan";
+ if(rows.length===0){
+  $("monitor").innerHTML="<div class='empty'>Belum ada data "+ket+" di perangkat ini.</div>";return;
+ }
+ var perToko=TOKO.map(function(t){return{label:t.kode+" "+t.nama,
+  agg:agg(rows.filter(function(d){return d.kode===t.kode}))}});
+ var acs=["Afrizal Kurniawan","Agus Haryanto","Daman"];
+ var perAc=acs.map(function(ac){return{label:"AC "+ac,
+  agg:agg(rows.filter(function(d){return d.ac===ac}))}});
+ perAc.push({label:"GABUNGAN 3 AC",agg:agg(rows),total:true});
+ $("monitor").innerHTML="<div class='note'>Posisi "+ket+", dari data tersimpan di perangkat ini.</div>"+
+  monitorTable("Per Toko",perToko)+monitorTable("Per AC",perAc);
+}
+$("tabHarian").addEventListener("click",function(){mode="harian";
+ $("tabHarian").classList.add("active");$("tabKumulatif").classList.remove("active");renderMonitor()});
+$("tabKumulatif").addEventListener("click",function(){mode="kumulatif";
+ $("tabKumulatif").classList.add("active");$("tabHarian").classList.remove("active");renderMonitor()});
+els.tanggal.addEventListener("change",renderMonitor);
+
+$("btnTambah").addEventListener("click",function(){
+ var d=readForm(),e=validate(d);
+ if(e){setMsg(e,"");return}
+ var arr=loadList();arr.push(d);
+ try{saveList(arr)}catch(_){setMsg("Gagal menyimpan di perangkat ini (penyimpanan browser penuh/diblokir).","");return}
+ renderList();renderMonitor();
+ var c=calc(d.total,d.ontime);
+ setMsg("","Ditambahkan: "+d.kode+" "+fmtTanggal(d.tanggal)+", %ontime "+fmtPct(c.pct)+
+  ", late "+fmtInt(c.late)+", sisa jatah late "+fmtInt(c.sisa)+".");
+});
+
+function laporanText(){
+ var arr=loadList();
+ if(arr.length===0)return "";
+ var lines=["MONITORING INPUT OTD — LAPORAN SAPA HARIAN","SAPA Area 3 AC (8 toko)",""];
+ arr.forEach(function(d){
+  var c=calc(d.total,d.ontime);
+  lines.push(fmtTanggal(d.tanggal)+" | "+d.kode+" "+d.nama+" (AC "+d.ac+")");
+  lines.push("Total struk SAPA: "+fmtInt(d.total)+" | Ontime: "+fmtInt(d.ontime)+
+   " | Late: "+fmtInt(c.late)+" | %Ontime: "+fmtPct(c.pct)+
+   " | Sisa jatah late: "+fmtInt(c.sisa));
+ });
+ var a=agg(arr),c=a.calc;
+ lines.push("","GABUNGAN: struk "+fmtInt(a.total)+" | ontime "+fmtInt(a.ontime)+
+  " | late "+fmtInt(c.late)+" | %ontime "+fmtPct(c.pct)+
+  " | sisa jatah late "+fmtInt(c.sisa)+" (patokan ≥ 98%)");
+ return lines.join("\n");
+}
+$("btnSalin").addEventListener("click",function(){
+ var text=laporanText();
+ if(!text){setMsg("Isi laporan masih kosong. Tambahkan dulu dari form di atas.","");return}
+ function done(){setMsg("","Laporan sudah disalin. Tempel ke chat untuk melaporkan.")}
+ function fb(){var ta=document.createElement("textarea");ta.value=text;
+  ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();
+  try{document.execCommand("copy");done()}catch(_){setMsg("Gagal menyalin otomatis.","")}
+  document.body.removeChild(ta)}
+ if(navigator.clipboard&&navigator.clipboard.writeText)
+  navigator.clipboard.writeText(text).then(done,fb);else fb();
+});
+$("btnWa").addEventListener("click",function(){
+ var text=laporanText();
+ if(!text){setMsg("Isi laporan masih kosong. Tambahkan dulu dari form di atas.","");return}
+ window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank");
+});
+
+renderList();renderMonitor();showCalc();
+})();
+</script>
+</body>
+</html>
