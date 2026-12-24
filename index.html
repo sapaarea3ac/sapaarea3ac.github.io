@@ -88,6 +88,9 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:0 14px 28px
 </select></div>
 <div class="field"><label for="total">Total struk SAPA</label><input type="number" id="total" min="0" step="1" inputmode="numeric" placeholder="mis. 120" required></div>
 <div class="field"><label for="ontime">Ontime</label><input type="number" id="ontime" min="0" step="1" inputmode="numeric" placeholder="mis. 118" required></div>
+<div class="field"><label for="slaRespon">SLA Respon (menit)</label><input type="number" id="slaRespon" min="0" step="0.01" inputmode="decimal" placeholder="mis. 4,63" required></div>
+<div class="field"><label for="slaPenyiapan">SLA Penyiapan (menit)</label><input type="number" id="slaPenyiapan" min="0" step="0.01" inputmode="decimal" placeholder="mis. 12,05" required></div>
+<div class="field"><label for="slaPengiriman">SLA Pengiriman (menit)</label><input type="number" id="slaPengiriman" min="0" step="0.01" inputmode="decimal" placeholder="mis. 76,08" required></div>
 </div>
 
 <div class="stats" aria-live="polite">
@@ -105,7 +108,7 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:0 14px 28px
 <h2>Isi Laporan</h2>
 <div class="note">Laporan tersimpan di perangkat pengisi (browser ini) dan <strong>belum terkirim ke server/database bersama</strong>. Untuk melaporkan, salin laporan atau kirim via WhatsApp.</div>
 <div class="table-scroll" style="margin-top:14px">
-<table id="tabel" hidden><thead><tr><th>Tanggal</th><th>Toko</th><th>Struk</th><th>Ontime</th><th>Late</th><th>%Ontime</th><th>Sisa Jatah Late</th><th></th></tr></thead>
+<table id="tabel" hidden><thead><tr><th>Tanggal</th><th>Toko</th><th>Struk</th><th>Ontime</th><th>Late</th><th>%Ontime</th><th>Sisa Jatah Late</th><th>SLA Respon (menit)</th><th>SLA Penyiapan (menit)</th><th>SLA Pengiriman (menit)</th><th></th></tr></thead>
 <tbody id="tbody"></tbody></table>
 <div class="empty" id="empty">Belum ada isi laporan.</div>
 </div>
@@ -125,7 +128,7 @@ footer{color:var(--muted);font-size:12.5px;text-align:center;padding:0 14px 28px
 </div>
 
 </div></main>
-<footer>Monitoring Input OTD SAPA Area 3 AC.<br>%Ontime = ontime ÷ total struk SAPA. Patokan ≥ 98%.</footer>
+<footer>Monitoring Input OTD SAPA Area 3 AC.<br>%Ontime = ontime ÷ total struk SAPA. Patokan ≥ 98%. SLA gabungan = rata-rata tertimbang total struk.</footer>
 
 <script>
 (function(){
@@ -143,6 +146,7 @@ var TOKO=[
 ];
 var $=function(id){return document.getElementById(id)};
 var els={tanggal:$("tanggal"),toko:$("toko"),total:$("total"),ontime:$("ontime"),
+ slaRespon:$("slaRespon"),slaPenyiapan:$("slaPenyiapan"),slaPengiriman:$("slaPengiriman"),
  late:$("lateValue"),pct:$("pctValue"),sisa:$("sisaValue"),sisaSub:$("sisaSub"),
  err:$("err"),ok:$("ok")};
 var mode="harian";
@@ -150,7 +154,8 @@ var mode="harian";
 function todayLocal(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 els.tanggal.value=todayLocal();
 function num(el){if(el.value==="")return null;var v=parseFloat(String(el.value).replace(",","."));return isNaN(v)?null:v}
-function fmtPct(v){return v===null?"—":v.toFixed(2).replace(".",",")+"%"}
+function fmtPct(v){return v===null||v===undefined?"—":v.toFixed(2).replace(".",",")+"%"}
+function fmtSla(v){return v===null||v===undefined||isNaN(v)?"—":Number(v).toFixed(2).replace(".",",")}
 function fmtInt(v){return Number(v).toLocaleString("id-ID")}
 function fmtTanggal(iso){if(!iso)return"-";var p=iso.split("-");if(p.length!==3)return iso;
  var b=["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
@@ -164,7 +169,9 @@ function calc(total,ontime){
 function readForm(){
  var p=els.toko.value?els.toko.value.split("|"):[];
  return {tanggal:els.tanggal.value,kode:p[0]||"",nama:p[1]||"",ac:p[2]||"",
-  total:num(els.total),ontime:num(els.ontime)};
+  total:num(els.total),ontime:num(els.ontime),
+  slaRespon:num(els.slaRespon),slaPenyiapan:num(els.slaPenyiapan),
+  slaPengiriman:num(els.slaPengiriman)};
 }
 function validate(d){
  if(!d.tanggal)return "Tanggal laporan belum diisi.";
@@ -172,6 +179,9 @@ function validate(d){
  if(d.total===null||d.total<=0)return "Total struk SAPA harus lebih dari 0.";
  if(d.ontime===null||d.ontime<0)return "Ontime belum diisi.";
  if(d.ontime>d.total)return "Ontime tidak boleh lebih besar dari total struk SAPA.";
+ if(d.slaRespon===null||d.slaRespon<0)return "SLA Respon (menit) belum diisi.";
+ if(d.slaPenyiapan===null||d.slaPenyiapan<0)return "SLA Penyiapan (menit) belum diisi.";
+ if(d.slaPengiriman===null||d.slaPengiriman<0)return "SLA Pengiriman (menit) belum diisi.";
  return "";
 }
 function showCalc(){
@@ -196,7 +206,8 @@ function renderList(){
  arr.forEach(function(d,i){
   var c=calc(d.total,d.ontime),tr=document.createElement("tr");
   [fmtTanggal(d.tanggal),d.kode+" "+d.nama,fmtInt(d.total),fmtInt(d.ontime),
-   c?fmtInt(c.late):"-",null,c?fmtInt(c.sisa):"-"].forEach(function(v,ci){
+   c?fmtInt(c.late):"-",null,c?fmtInt(c.sisa):"-",
+   fmtSla(d.slaRespon),fmtSla(d.slaPenyiapan),fmtSla(d.slaPengiriman)].forEach(function(v,ci){
    var td=document.createElement("td");
    if(ci===5){var s=document.createElement("span");
     s.className="pill "+(c&&c.pct>=98?"good":"bad");
@@ -212,18 +223,26 @@ function renderList(){
 }
 
 function agg(rows){
- var t=0,o=0;rows.forEach(function(d){t+=d.total;o+=d.ontime});
- return {total:t,ontime:o,calc:calc(t,o)};
+ var t=0,o=0,sla={slaRespon:0,slaPenyiapan:0,slaPengiriman:0},
+     bobot={slaRespon:0,slaPenyiapan:0,slaPengiriman:0};
+ rows.forEach(function(d){t+=d.total;o+=d.ontime;
+  ["slaRespon","slaPenyiapan","slaPengiriman"].forEach(function(k){
+   if(d[k]!==null&&d[k]!==undefined&&!isNaN(d[k])){sla[k]+=d[k]*d.total;bobot[k]+=d.total}});});
+ ["slaRespon","slaPenyiapan","slaPengiriman"].forEach(function(k){
+  sla[k]=bobot[k]>0?sla[k]/bobot[k]:null});
+ return {total:t,ontime:o,calc:calc(t,o),
+  slaRespon:sla.slaRespon,slaPenyiapan:sla.slaPenyiapan,slaPengiriman:sla.slaPengiriman};
 }
 function monitorTable(title,groups){
  var html="<h3 style='margin:16px 0 8px;font-size:15px'>"+title+"</h3><div class='table-scroll'><table>"+
-  "<thead><tr><th>Nama</th><th>Struk</th><th>Ontime</th><th>Late</th><th>%Ontime</th><th>Sisa Jatah Late</th></tr></thead><tbody>";
+  "<thead><tr><th>Nama</th><th>Struk</th><th>Ontime</th><th>Late</th><th>%Ontime</th><th>Sisa Jatah Late</th><th>SLA Respon (menit)</th><th>SLA Penyiapan (menit)</th><th>SLA Pengiriman (menit)</th></tr></thead><tbody>";
  groups.forEach(function(g){
   var a=g.agg,c=a.calc;
   html+="<tr"+(g.total?" class='total'":"")+"><td>"+g.label+"</td><td>"+fmtInt(a.total)+"</td><td>"+
    fmtInt(a.ontime)+"</td><td>"+(c?fmtInt(c.late):"-")+"</td><td>"+
    (c?"<span class='pill "+(c.pct>=98?"good":"bad")+"'>"+fmtPct(c.pct)+"</span>":"-")+
-   "</td><td>"+(c?fmtInt(c.sisa):"-")+"</td></tr>";
+   "</td><td>"+(c?fmtInt(c.sisa):"-")+"</td><td>"+fmtSla(a.slaRespon)+
+   "</td><td>"+fmtSla(a.slaPenyiapan)+"</td><td>"+fmtSla(a.slaPengiriman)+"</td></tr>";
  });
  return html+"</tbody></table></div>";
 }
@@ -257,7 +276,9 @@ $("btnTambah").addEventListener("click",function(){
  renderList();renderMonitor();
  var c=calc(d.total,d.ontime);
  setMsg("","Ditambahkan: "+d.kode+" "+fmtTanggal(d.tanggal)+", %ontime "+fmtPct(c.pct)+
-  ", late "+fmtInt(c.late)+", sisa jatah late "+fmtInt(c.sisa)+".");
+  ", late "+fmtInt(c.late)+", sisa jatah late "+fmtInt(c.sisa)+
+  ", SLA respon "+fmtSla(d.slaRespon)+" menit, penyiapan "+fmtSla(d.slaPenyiapan)+
+  " menit, pengiriman "+fmtSla(d.slaPengiriman)+" menit.");
 });
 
 function laporanText(){
@@ -270,11 +291,16 @@ function laporanText(){
   lines.push("Total struk SAPA: "+fmtInt(d.total)+" | Ontime: "+fmtInt(d.ontime)+
    " | Late: "+fmtInt(c.late)+" | %Ontime: "+fmtPct(c.pct)+
    " | Sisa jatah late: "+fmtInt(c.sisa));
+  lines.push("SLA Respon: "+fmtSla(d.slaRespon)+" menit | SLA Penyiapan: "+
+   fmtSla(d.slaPenyiapan)+" menit | SLA Pengiriman: "+fmtSla(d.slaPengiriman)+" menit");
  });
  var a=agg(arr),c=a.calc;
  lines.push("","GABUNGAN: struk "+fmtInt(a.total)+" | ontime "+fmtInt(a.ontime)+
   " | late "+fmtInt(c.late)+" | %ontime "+fmtPct(c.pct)+
   " | sisa jatah late "+fmtInt(c.sisa)+" (patokan ≥ 98%)");
+ lines.push("SLA gabungan (rata-rata tertimbang struk) — Respon: "+fmtSla(a.slaRespon)+
+  " menit | Penyiapan: "+fmtSla(a.slaPenyiapan)+
+  " menit | Pengiriman: "+fmtSla(a.slaPengiriman)+" menit");
  return lines.join("\n");
 }
 $("btnSalin").addEventListener("click",function(){
